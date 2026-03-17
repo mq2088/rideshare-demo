@@ -7,3 +7,4 @@ obj/
 .env
 draft/
 .claude/
+.notes.md
