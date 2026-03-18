@@ -1,7 +1,9 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/BillingService/BillingService.csproj" />
     <Project Path="src/BookingService/BookingService.csproj" />
     <Project Path="src/DriverService/DriverService.csproj" />
+    <Project Path="src/NotificationService/NotificationService.csproj" />
   </Folder>
   <Folder Name="/src/Shared/" />
   <Folder Name="/src/Shared/Contracts/">
