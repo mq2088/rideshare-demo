@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: booking-service-config
+  namespace: rideshare
+data:
+  RabbitMQ__Host: "rabbitmq"
+  RabbitMQ__Username: "guest"
+  DriverService__GrpcUrl: "http://driver-service:5002"
+  Otlp__Endpoint: "http://jaeger:4317"
