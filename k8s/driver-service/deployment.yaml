@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: driver-service
+  namespace: rideshare
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: driver-service }
+  template:
+    metadata:
+      labels: { app: driver-service }
+    spec:
+      containers:
+      - name: driver-service
+        image: driver-service:latest
+        ports: [{ containerPort: 5002 }]
+        resources:
+          requests: { cpu: "100m", memory: "128Mi" }
+          limits: { cpu: "500m", memory: "256Mi" }
+        livenessProbe:
+          httpGet: { path: /healthz, port: 5002 }
+          initialDelaySeconds: 30
+        readinessProbe:
+          httpGet: { path: /healthz, port: 5002 }
+          initialDelaySeconds: 15
+        envFrom:
+        - configMapRef: { name: driver-service-config }
+        - secretRef: { name: driver-service-secret }

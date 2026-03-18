@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-gateway-config
+  namespace: rideshare
+data:
+  Otlp__Endpoint: "http://jaeger:4317"

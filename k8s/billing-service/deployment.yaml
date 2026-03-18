@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-service
+  namespace: rideshare
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: billing-service }
+  template:
+    metadata:
+      labels: { app: billing-service }
+    spec:
+      containers:
+      - name: billing-service
+        image: billing-service:latest
+        ports: [{ containerPort: 5004 }]
+        resources:
+          requests: { cpu: "100m", memory: "128Mi" }
+          limits: { cpu: "250m", memory: "256Mi" }
+        livenessProbe:
+          httpGet: { path: /healthz, port: 5004 }
+          initialDelaySeconds: 30
+        readinessProbe:
+          httpGet: { path: /healthz, port: 5004 }
+          initialDelaySeconds: 15
+        envFrom:
+        - configMapRef: { name: billing-service-config }
