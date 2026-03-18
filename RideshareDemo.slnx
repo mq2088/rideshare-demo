@@ -7,4 +7,7 @@
   <Folder Name="/src/Shared/Contracts/">
     <Project Path="src/Shared/Contracts/Shared.Contracts.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BookingService.UnitTests/BookingService.UnitTests.csproj" />
+  </Folder>
 </Solution>
