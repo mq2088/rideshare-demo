@@ -1,0 +1,124 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: rideshare
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      retries: 10
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    ports:
+      - "16686:16686"   # UI
+      - "4317:4317"     # OTLP gRPC ingest
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+
+  driver-service:
+    build:
+      context: .
+      dockerfile: src/DriverService/Dockerfile
+    ports: ["5002:5002"]
+    environment:
+      Redis__ConnectionString: "redis:6379"
+      Otlp__Endpoint: "http://jaeger:4317"
+    depends_on:
+      redis:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5002/healthz || exit 1"]
+      interval: 10s
+      retries: 5
+
+  booking-service:
+    build:
+      context: .
+      dockerfile: src/BookingService/Dockerfile
+    ports: ["5001:5001"]
+    environment:
+      ConnectionStrings__Postgres: "Host=postgres;Database=rideshare;Username=postgres;Password=postgres"
+      RabbitMQ__Host: "rabbitmq"
+      RabbitMQ__Username: "guest"
+      RabbitMQ__Password: "guest"
+      DriverService__GrpcUrl: "http://driver-service:5002"
+      Otlp__Endpoint: "http://jaeger:4317"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      driver-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5001/healthz || exit 1"]
+      interval: 10s
+      retries: 5
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: src/NotificationService/Dockerfile
+    ports: ["5003:5003"]
+    environment:
+      RabbitMQ__Host: "rabbitmq"
+      RabbitMQ__Username: "guest"
+      RabbitMQ__Password: "guest"
+      Otlp__Endpoint: "http://jaeger:4317"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  billing-service:
+    build:
+      context: .
+      dockerfile: src/BillingService/Dockerfile
+    ports: ["5004:5004"]
+    environment:
+      RabbitMQ__Host: "rabbitmq"
+      RabbitMQ__Username: "guest"
+      RabbitMQ__Password: "guest"
+      Otlp__Endpoint: "http://jaeger:4317"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/ApiGateway/Dockerfile
+    ports: ["5000:5000"]
+    environment:
+      Jwt__SigningKey: "rideshare-demo-super-secret-signing-key-32chars"
+      Otlp__Endpoint: "http://jaeger:4317"
+    depends_on:
+      booking-service:
+        condition: service_healthy
+      driver-service:
+        condition: service_healthy
