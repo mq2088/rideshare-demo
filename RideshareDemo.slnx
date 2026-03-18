@@ -1,2 +1,7 @@
 <Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Shared/" />
+  <Folder Name="/src/Shared/Contracts/">
+    <Project Path="src/Shared/Contracts/Shared.Contracts.csproj" />
+  </Folder>
 </Solution>
