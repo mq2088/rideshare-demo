@@ -8,3 +8,5 @@ obj/
 docs/
 run-plan.ps1
 .notes.md
+.notes/
+.claude/

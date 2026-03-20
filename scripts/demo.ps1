@@ -2,7 +2,7 @@ $BASE = "http://localhost:5000"
 $DRIVER_BASE = "http://localhost:5002"
 
 # Generate a signed JWT token using the same key as appsettings.json
-# This runs inline — no external tool needed
+# This runs inline - no external tool needed
 Add-Type -AssemblyName "System.Security"
 $key = [System.Text.Encoding]::UTF8.GetBytes("rideshare-demo-super-secret-signing-key-32chars")
 $header = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes('{"alg":"HS256","typ":"JWT"}')).TrimEnd('=').Replace('+','-').Replace('/','_')
@@ -49,7 +49,7 @@ for ($i = 0; $i -lt 10; $i++) {
         if ($status.status -in @("Confirmed", "Cancelled")) { break }
     } catch {}
 }
-Write-Host "   Status: $($status.status) — Driver: $($status.driverName)" -ForegroundColor Green
+Write-Host "   Status: $($status.status) - Driver: $($status.driverName)" -ForegroundColor Green
 Write-Host "`n[4] View full trace in Jaeger:" -ForegroundColor Cyan
 Write-Host "   http://localhost:16686" -ForegroundColor White
 
@@ -60,7 +60,7 @@ foreach ($d in $drivers) {
 }
 Write-Host "   Done. No drivers available."
 
-Write-Host "`n[6] Booking a ride (sad path — no drivers)..." -ForegroundColor Yellow
+Write-Host "`n[6] Booking a ride (sad path - no drivers)..." -ForegroundColor Yellow
 $body2 = @{ passengerId = [Guid]::NewGuid(); pickupLocation = "Suburbs"; dropoffLocation = "Downtown" } | ConvertTo-Json
 $result2 = Invoke-RestMethod -Method POST -Uri "$BASE/api/bookings" -Headers $HEADERS -Body $body2
 $bookingId2 = $result2.bookingId

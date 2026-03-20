@@ -43,7 +43,9 @@ services:
     build:
       context: .
       dockerfile: src/DriverService/Dockerfile
-    ports: ["5002:5002"]
+    ports:
+      - "5002:5002"
+      - "5012:5012"
     environment:
       Redis__ConnectionString: "redis:6379"
       Otlp__Endpoint: "http://jaeger:4317"
@@ -53,9 +55,10 @@ services:
       jaeger:
         condition: service_started
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:5002/healthz || exit 1"]
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/5002' || exit 1"]
       interval: 10s
       retries: 5
+      start_period: 15s
 
   booking-service:
     build:
@@ -67,7 +70,7 @@ services:
       RabbitMQ__Host: "rabbitmq"
       RabbitMQ__Username: "guest"
       RabbitMQ__Password: "guest"
-      DriverService__GrpcUrl: "http://driver-service:5002"
+      DriverService__GrpcUrl: "http://driver-service:5012"
       Otlp__Endpoint: "http://jaeger:4317"
     depends_on:
       postgres:
@@ -77,9 +80,10 @@ services:
       driver-service:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:5001/healthz || exit 1"]
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/5001' || exit 1"]
       interval: 10s
       retries: 5
+      start_period: 15s
 
   notification-service:
     build:

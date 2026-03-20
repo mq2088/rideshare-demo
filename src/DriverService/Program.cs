@@ -29,9 +29,12 @@ builder.Services.AddOpenTelemetry()
         .AddAspNetCoreInstrumentation()
         .AddOtlpExporter(o => o.Endpoint = new Uri(builder.Configuration["Otlp:Endpoint"]!)));
 
-// Kestrel: HTTP/1.1 + HTTP/2 on same port — supports both REST and gRPC
+// Kestrel: two endpoints — HTTP/1.1 for REST on 5002, HTTP/2 (cleartext) for gRPC on 5012
 builder.WebHost.ConfigureKestrel(o =>
-    o.ListenAnyIP(5002, l => l.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2));
+{
+    o.ListenAnyIP(5002, l => l.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1);
+    o.ListenAnyIP(5012, l => l.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2);
+});
 
 var app = builder.Build();
 app.UseSwagger();
